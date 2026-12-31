@@ -39,12 +39,19 @@
           <span>EN</span>
         </button>
         <button id="theme"></button>
-        <button data-act="login" class="sign">
+        <button data-act="login" class="sign" aria-controls="profileMenu" aria-expanded="false">
           <i data-i="user"></i>
           <span data-idn="Masuk">Sign in</span>
         </button>
       </div>
     </header>
+    <nav id="profileMenu" hidden>
+      <a href="profile.html" data-idn="Profil saya">My profile</a>
+      <a href="profile.html#find" data-idn="Cari pengguna">Find people</a>
+      <a href="app.html#saved" data-idn="Perjalanan">My trips</a>
+      <a href="app.html#settings" data-idn="Pengaturan">Settings</a>
+      <button id="profileLogout" data-idn="Keluar">Sign out</button>
+    </nav>
     <section id="landing">
       <main class="hub">
         <div class="zozo sleep" role="button" tabindex="0" aria-label="Zozo · Guide">
@@ -150,7 +157,7 @@
           <button data-act="privacy" data-idn="Privasi">Privacy</button>
           <button data-act="terms" data-idn="Ketentuan">Terms</button>
         </div>
-        <small>© 2026 Napzo &nbsp; · &nbsp; Railway v0.10</small>
+        <small>© 2026 Napzo &nbsp; · &nbsp; Railway v0.11</small>
       </footer>
     </section>
     <dialog id="modal" aria-labelledby="modalTitle">

@@ -170,7 +170,7 @@ $('searchForm').onsubmit=async e=>{
  choices(nearby,tr('Searching…','Mencari…'));
  try{
  let r=await fetch('https://photon.komoot.io/api/?limit=6&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(8000)});
- let places=(await r.json()).features.map(f=>{let p=f.properties;return [p.name||p.street||q,[p.city,p.state,p.country].filter(Boolean).join(', '),f.geometry.coordinates[1],f.geometry.coordinates[0]]});
+ let places=(await r.json()).features.map(f=>{let p=f.properties;return Object.assign([p.name||p.street||q,[p.city,p.state,p.country].filter(Boolean).join(', '),f.geometry.coordinates[1],f.geometry.coordinates[0]],{city:p.city})});
  if(seq===searchId)choices([...nearby.slice(0,6),...places,...nearby.slice(6)],places.length||nearby.length?'':tr('No results. Tap the map to place a pin.','Tidak ada hasil. Ketuk peta untuk memilih.'))
  }catch{if(seq===searchId)choices(nearby,tr('Search offline. Tap the map or enter coordinates.','Pencarian offline. Ketuk peta atau masukkan koordinat.'))}
 };
@@ -217,12 +217,12 @@ function locate(automatic=false){
 }
 $('gps').onclick=$('locate').onclick=()=>locate();
 function reset(){
- locating=false;reset9();token++;stopClock();clearInterval(timer);stopSound();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;keep?.release().catch(()=>{});keep=null;
+ meter11=null;locating=false;reset9();token++;stopClock();clearInterval(timer);stopSound();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;keep?.release().catch(()=>{});keep=null;
  if(sim)user=activeTime;state='';sim=false;clearJourney();updateDot();refresh();fold(false);$('ticket').scrollTop=0
 }
 $('stop').onclick=$('revise').onclick=()=>{const wasSim=sim,awake=state==='ring'&&!snoozeUntil;reset();if(awake)return celebrate9(wasSim);tell(wasSim?tr('Simulation ended','Simulasi selesai'):tr('Alarm off','Alarm mati'),1800)};
 function advance(p,accuracy=0,demoProgress,speed){
- position9(p,speed,accuracy);
+ measureStep(p,accuracy);position9(p,speed,accuracy);
  const first=state==='wait';backupLost=false;user=p;updateDot();
  if(kind)return follow(p,accuracy,demoProgress);
  const d=position.distanceTo(user);
@@ -248,7 +248,7 @@ function begin(isDemo){
  closeSearch();stopSound();audioReady();$('message').hidden=true;
  if(!isDemo&&!navigator.geolocation){if(backupOn())return startClock(false,true);return gpsError()}
  if(vibWarning()&&mode===1)return tell(tr('Select Sound or Both. Vibration is unavailable.','Pilih Suara atau Keduanya. Getaran tidak didukung.'));
- const seq=++token;activeTime=user;sim=isDemo;user=null;state='wait';refresh();updateDot();$('ticket').scrollTop=0;
+ beginMeter();const seq=++token;activeTime=user;sim=isDemo;user=null;state='wait';refresh();updateDot();$('ticket').scrollTop=0;
  if(isDemo){
  if(kind)return demoTrip(seq);
  const startTime=performance.now();
@@ -274,7 +274,7 @@ $('guide').onclick=()=>modal('<h2>'+tr('Arrival alarms','Alarm perjalanan')+'</h
  '<li>Tap Live for reported flights or ship positions. Confirm your arrival time. Missing data keeps the last alarm. Use Settings for gradual volume or a second reminder.</li><li>Plane or boat? Open Timetable and enter local times. Time runs without GPS while the page is awake. Radius can also use a backup time. Check the time zones on your ticket.</li><li>Choose a destination and transport, or open Timetable to select a direct rail or bus service. Tap the departure for the full stop list.</li><li>Stops uses GPS to wake you at an earlier stop. Smart uses the first of the time or stop thresholds. GPS delay estimates compare progress with the selected trip, not live operator updates.</li><li>Radius uses straight-line distance. Route measures the remaining path. ETA wakes you a set number of minutes before estimated arrival.</li><li>For Route or ETA, set your start using GPS or the map, or draw a route in travel order with at least one turn. The gold bell marks your alarm point.</li><li>Test sound, then start GPS tracking. Try simulation runs the selected path at high speed without GPS. If your threshold exceeds the trip, the alarm rings immediately.</li>',
  '<li>Ketuk Live untuk melihat laporan pesawat atau kapal. Cek jam tiba di tiket. Jika data terputus, jam alarm terakhir tetap dipakai. Atur volume bertahap dan pengingat kedua di Pengaturan.</li><li>Pesawat atau kapal? Buka Jadwal dan isi jam lokal. Mode Waktu berjalan tanpa GPS selama halaman aktif. Radius juga bisa memakai waktu cadangan. Cocokkan zona waktu dengan tiketmu.</li><li>Pilih tujuan dan moda, atau buka Jadwal untuk kereta atau bus langsung. Ketuk jam untuk melihat daftar titik pemberhentian.</li><li>Stop memakai GPS untuk membangunkanmu di pemberhentian sebelumnya. Smart memakai batas waktu atau jumlah pemberhentian yang tercapai dulu. Estimasi telat membandingkan progres GPS dengan jadwal pilihan, tanpa data langsung dari operator.</li><li>Radius memakai jarak lurus. Rute menghitung sisa jalur. ETA membangunkanmu beberapa menit sebelum perkiraan tiba.</li><li>Untuk Rute atau ETA, pilih titik awal lewat GPS atau peta, atau gambar jalur berurutan dengan minimal satu belokan. Lonceng emas menandai titik alarm.</li><li>Tes suara, lalu aktifkan GPS. Simulasi mempercepat perjalanan tanpa GPS. Jika batas alarm melebihi sisa perjalanan, alarm langsung berbunyi.</li>')+'</ol><p>'+tr('For passengers. Keep the tab visible and the screen on. GPS loss or leaving the route can pause the alarm. ETA is approximate, without live traffic or timetables.','Untuk penumpang. Biarkan tab terlihat dan layar menyala. GPS lemah atau keluar jalur bisa menjeda alarm. ETA berupa perkiraan tanpa lalu lintas langsung atau jadwal resmi.')+'</p>');
 function settings(){
- modal('<h2>'+tr('Settings','Pengaturan')+'</h2>'+[tr('Language','Bahasa'),tr('Theme','Tema'),tr('Animations','Animasi'),'Zozo'].map((s,i)=>'<div class="row">'+s+'<button id="s'+i+'">'+[id?'Indonesia':'English',root.classList.contains('day')?tr('Light','Terang'):tr('Dark','Gelap'),motion?tr('On','Aktif'):tr('Off','Mati'),vectorOwl?tr('Vector','Vektor'):tr('Classic','Klasik')][i]+'</button></div>').join('')+'<p>'+tr('Radius and drawn paths use local GPS calculations. Road routing sends start and destination to OSRM (FOSSGIS) on setup and rerouting. Map tiles and searches use external services.','Radius dan jalur manual menghitung posisi GPS di perangkat. Rute jalan otomatis mengirim titik awal dan tujuan ke OSRM (FOSSGIS) saat diatur dan dihitung ulang. Peta dan pencarian menggunakan layanan eksternal.')+'</p><div class="row">'+tr('Slider limits','Batas slider')+'<button id="rangeStyle">'+(classic?tr('Classic','Klasik'):tr('Dynamic','Dinamis'))+'</button></div><button class="link" id="forgetTrip">'+tr('Clear saved flight and ship plans','Hapus jadwal pesawat dan kapal tersimpan')+'</button><small>Napzo · Travel Ticket Lab · v0.10<br><a href="https://21st.dev/@builduilabs/components/animated-tabs" target="_blank" rel="noopener">Animated Tabs · 21st.dev / Build UI</a><br><a href="https://21st.dev/@pacekit/components/motion-slider" target="_blank" rel="noopener">Motion Slider · 21st.dev / @pacekit</a></small>');
+ modal('<h2>'+tr('Settings','Pengaturan')+'</h2>'+[tr('Language','Bahasa'),tr('Theme','Tema'),tr('Animations','Animasi'),'Zozo'].map((s,i)=>'<div class="row">'+s+'<button id="s'+i+'">'+[id?'Indonesia':'English',root.classList.contains('day')?tr('Light','Terang'):tr('Dark','Gelap'),motion?tr('On','Aktif'):tr('Off','Mati'),vectorOwl?tr('Vector','Vektor'):tr('Classic','Klasik')][i]+'</button></div>').join('')+'<p>'+tr('Radius and drawn paths use local GPS calculations. Road routing sends start and destination to OSRM (FOSSGIS) on setup and rerouting. Map tiles and searches use external services.','Radius dan jalur manual menghitung posisi GPS di perangkat. Rute jalan otomatis mengirim titik awal dan tujuan ke OSRM (FOSSGIS) saat diatur dan dihitung ulang. Peta dan pencarian menggunakan layanan eksternal.')+'</p><div class="row">'+tr('Slider limits','Batas slider')+'<button id="rangeStyle">'+(classic?tr('Classic','Klasik'):tr('Dynamic','Dinamis'))+'</button></div><button class="link" id="forgetTrip">'+tr('Clear saved flight and ship plans','Hapus jadwal pesawat dan kapal tersimpan')+'</button><small>Napzo · Travel Ticket Lab · v0.11<br><a href="https://21st.dev/@builduilabs/components/animated-tabs" target="_blank" rel="noopener">Animated Tabs · 21st.dev / Build UI</a><br><a href="https://21st.dev/@pacekit/components/motion-slider" target="_blank" rel="noopener">Motion Slider · 21st.dev / @pacekit</a></small>');
  alarmOptions9();
  $('rangeStyle').disabled=!!state;
  $('rangeStyle').onclick=()=>{saveRange();classic=!classic;set('rangeStyle',classic?'classic':'dynamic');readRange();renderSlider();frame();settings()};
@@ -292,5 +292,6 @@ else if(location.hash==='#zozo-travel')showOutfits('travel');
 else if(location.hash==='#zozo-sleep')showOutfits('sleep');
 else if(location.hash==='#zozo-wake')showOutfits('wake');
 else if(location.hash==='#account')openNotebook('account');
+else if(location.hash==='#settings')settings();
 else if(location.hash==='#saved')openNotebook('saved');
 else locate(true);

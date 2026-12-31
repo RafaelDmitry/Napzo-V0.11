@@ -6,6 +6,22 @@ const pickLabel=()=>tr('Choose destination','Pilih tujuan');
 const bookKey='napzo.notebook.v1';
 const placeKey=p=>p.slice(2).map(n=>n.toFixed(5)).join(',');
 const shortPlace=p=>[String(p[0]).slice(0,180),String(p[1]||'').slice(0,300),p[2],p[3]];
+// Only distance and elapsed time are saved. Drop each GPS sample as soon as it is replaced.
+let meter11=null;
+function beginMeter(){
+ meter11={start:Date.now(),last:null,meters:0,fixes:0,owner:firebaseUser?.uid}
+}
+function measureStep(point,accuracy){
+ if(!meter11||sim||accuracy>100||!Number.isFinite(accuracy))return;
+ const t=Date.now(),m=meter11,last=m.last;
+ if(last){
+  const elapsed=(t-last.t)/1000,d=last.point.distanceTo(point);
+  if(elapsed<=0||d<Math.max(5,accuracy,last.accuracy))return;
+  if(d>elapsed*[125,55,70,65,370,50,12][ride]+accuracy+last.accuracy)return;
+  m.meters+=d
+ }
+ m.fixes++;m.last={point,accuracy,t}
+}
 let book, accountMode=false, busyBook=false;
 function localBook(){
  try{
@@ -276,6 +292,17 @@ async function changeBook(command){
 function recordArrival(){
  if(!dest)return;
  const value={place:shortPlace(dest),transport:ride,trigger:kind,demo:!!sim,time:Date.now()};
+ const m=meter11;meter11=null;
+ if(m&&m.owner!==firebaseUser?.uid)return;
+ if(m&&!sim&&kind!==5){
+  value.seconds=Math.max(0,Math.round((value.time-m.start)/1000));
+  if(m.fixes>=2)value.meters=Math.round(m.meters);
+  const cityName=dest.city||[jakarta,semarang,elsewhere].map((group,i)=>{
+   const place=group.find(p=>p[2]===dest[2]&&p[3]===dest[3]);
+   return place&&(['Jakarta','Semarang'][i]||place[1].split(',')[0])
+  }).find(Boolean);
+  if(cityName)value.city=cityName.slice(0,90)
+ }
  changeBook({op:'put',category:'history',entry:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),value})
 }
 const bookText=()=>tr({saved:'Saved',history:'History',account:'Account',title:'My trips',remove:'Remove',cancel:'Cancel',save:'Save',device:'This browser',cloud:'Account'},{saved:'Tersimpan',history:'Riwayat',account:'Akun',title:'Perjalanan',remove:'Hapus',cancel:'Batal',save:'Simpan',device:'Browser ini',cloud:'Akun'});
@@ -319,6 +346,10 @@ function openNotebook(tab){
   const cloud=tr('New saves and alarm history sync to your signed-in account. Your GPS trail stays off the list.','Tempat baru dan riwayat alarm disinkronkan ke akunmu. Jejak GPS tidak ikut disimpan.');
   const info=accountMode&&!firebaseUser?tr('This local session ends on reload.','Sesi lokal ini berakhir saat halaman dimuat ulang.'):tr('You stay signed in on this browser. Sign out when you finish on a shared device.','Kamu tetap masuk di browser ini. Keluar setelah selesai jika perangkat dipakai bersama.');
   bookPage(tab,'<div class="bookIntro"><i>'+icon('person')+'</i><h3>'+(accountMode?tr('Using your account','Menggunakan akun'):tr('Saved on this device','Tersimpan di perangkat ini'))+'</h3><p>'+(accountMode?cloud:device)+'</p><p>'+info+'</p><button class="primary" id="switchBook">'+(accountMode?tr('Use this browser','Gunakan browser ini'):tr('Continue with Google','Lanjutkan dengan Google'))+'</button></div>');
+  const profile=document.createElement('a');
+  profile.href='profile.html';profile.className='bookProfile';
+  profile.textContent=tr('Profile & people','Profil dan teman')+' →';
+  $('bookStatus').before(profile);
   if(!accountMode)return offerGoogle();
   if(firebaseUser){
    $('content').querySelector('.bookIntro h3').textContent=firebaseUser.label;

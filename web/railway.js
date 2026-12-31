@@ -1,7 +1,7 @@
 "use strict";
 // Set only public HTTPS links. Empty links are labelled "Coming soon".
 const links = {
-  github: "https://github.com/RafaelDmitry/Napzo-V0.10",
+  github: "https://github.com/RafaelDmitry/Napzo-V0.11",
   linkedin: "",
   direct: "",
   googlePlay: "",
@@ -55,7 +55,7 @@ const icon = (key) =>
   '<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="' + icons[key] + '"/></svg>';
 // Share theme and language with the map.
 const prefs = {};
-let signedIn=false;
+let signedIn=false,landingSession=null;
 function readSetting(key, fallback) {
   try { return localStorage.getItem("ticket." + key) ?? fallback; }
   catch { return fallback; }
@@ -88,6 +88,12 @@ function translate() {
 }
 function accountLabel() {
   const button=document.querySelector('.sign');
+  button.querySelector('img')?.remove();
+  button.querySelector('i,svg')?.toggleAttribute('hidden',!!landingSession?.photo);
+  if(landingSession?.photo){
+    const avatar=new Image();avatar.src=landingSession.photo;avatar.alt='';avatar.referrerPolicy='no-referrer';
+    button.prepend(avatar)
+  }
   button.querySelector('span').textContent=signedIn?tr('Account','Akun'):tr('Sign in','Masuk');
   label(button,signedIn?tr('Account and trips','Akun dan perjalanan'):tr('Google sign-in and trips','Masuk dengan Google dan perjalanan'));
 }
@@ -206,7 +212,7 @@ function feedback() {
       return;
     }
     const out = [
-      "Napzo v0.10 · " + f.category.selectedOptions[0].textContent,
+      "Napzo v0.11 · " + f.category.selectedOptions[0].textContent,
       rating + "/5",
       f.message.value.trim(),
       f.anonymous.checked ? tr("Anonymous", "Anonim") : f.email.value,
@@ -228,7 +234,14 @@ function feedback() {
   };
 }
 function action(key) {
-  if (key === "login") return location.assign("app.html#account");
+  if (key === "login") {
+    if(!landingSession)return location.assign('app.html#account');
+    const menu=$('profileMenu'),button=document.querySelector('.sign');
+    menu.hidden=!menu.hidden;
+    button.setAttribute('aria-expanded',String(!menu.hidden));
+    if(!menu.hidden)menu.querySelector('a').focus();
+    return
+  }
   const info = {
     linkedin: [
       "LinkedIn",
@@ -347,10 +360,19 @@ function guide(n = 0) {
   };
   $("next").focus();
 }
+function hideProfileMenu(){
+  $('profileMenu').hidden=true;
+  document.querySelector('.sign').setAttribute('aria-expanded','false')
+}
+$('profileLogout').onclick=async()=>{
+  try{await landingSession?.logout()}catch{location.assign('app.html#account')}
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#profileMenu,.sign'))hideProfileMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileMenu').hidden){hideProfileMenu();document.querySelector('.sign').focus()}});
 syncLanding();
 if(location.protocol!=='file:'){
   import('./firebase-account.js').then(m=>m.prepare()).then(provider=>{
-    provider.observe(session=>{signedIn=!!session;accountLabel()});
+    provider.observe(session=>{landingSession=session;signedIn=!!session;hideProfileMenu();accountLabel()});
   }).catch(()=>{ /* The map and guest features work without Firebase. */ });
 }
 addEventListener("pageshow", event => { if (event.persisted) syncLanding(); });

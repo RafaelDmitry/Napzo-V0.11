@@ -1,3 +1,4 @@
+.bookProfile{display:block;color:var(--lav);text-align:center;line-height:46px;margin-top:8px;text-decoration:underline;text-underline-offset:4px;font-weight:800}
 #notebook.synced svg,#savePlace.marked svg {fill:currentColor}
 #savePlace,#ticket #edit {color:var(--lav);width:38px;flex:none;min-height:36px}
 #savePlace[hidden] {display:none}

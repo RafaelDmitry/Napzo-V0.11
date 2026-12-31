@@ -1,6 +1,8 @@
 import {firebaseConfig} from './firebase-config.js';
 import {createStore} from './cloud-store.mjs';
 
+import {totals,socialStore} from './social-store.mjs';
+
 let starting;
 
 export function prepare() {
@@ -15,7 +17,7 @@ async function initialize() {
     import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js')
   ]);
-  const app=initializeApp(firebaseConfig,'napzo-v010');
+  const app=initializeApp(firebaseConfig,'napzo-v011');
   const auth=sdk.initializeAuth(app,{
     persistence:[sdk.indexedDBLocalPersistence,sdk.browserLocalPersistence],
     popupRedirectResolver:sdk.browserPopupRedirectResolver
@@ -30,11 +32,19 @@ async function initialize() {
     let store;
     return {
       uid:user.uid,
+      photo:/^https:\/\/lh[0-9]\.googleusercontent\.com\//.test(user.photoURL||'')?user.photoURL:'',
+      name:user.displayName||'',
+      async social(){
+        const fire=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js');
+        if(auth.currentUser!==user)throw Error('Session changed');
+        return socialStore(fire,fire.getFirestore(app),user.uid);
+      },
       label:user.displayName||user.email||'Google',
       async book(command) {
         if (!store) {
           const fire=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js');
-          store=createStore({db:fire.getFirestore(app),doc:fire.doc,getDocFromServer:fire.getDocFromServer,runTransaction:fire.runTransaction,uid:user.uid});
+          store=createStore({db:fire.getFirestore(app),doc:fire.doc,getDocFromServer:fire.getDocFromServer,runTransaction:fire.runTransaction,uid:user.uid,
+            onHistory:(tx,history)=>tx.set(fire.doc(fire.getFirestore(app),'metrics11',user.uid),totals(history))});
         }
         if (auth.currentUser!==user) throw Error('Session changed');
         const result=await store(command);

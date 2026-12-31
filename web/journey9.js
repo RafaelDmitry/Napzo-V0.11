@@ -125,6 +125,6 @@ function roadmap9(){
  ['0.12',tr('Local music, TWS sound checks and alarm customization','Musik lokal, tes suara TWS dan personalisasi alarm')],
  ['0.13',tr('Levels 1–99, achievements and rewards','Level 1–99, pencapaian dan hadiah')]
  ];
- modal('<h2>'+tr('Roadmap','Rencana versi')+'</h2><p>'+tr('Experimental plans. The current Lab runs v0.10.','Rencana eksperimen. Lab saat ini memakai v0.10.')+'</p>'+entries.map(([v,label])=>'<div class="row"><b>v'+v+'</b><span>'+label+'</span></div>').join('')+'<button class="link" id="toPrefs">'+tr('Back to settings','Kembali ke pengaturan')+'</button>');
+ modal('<h2>'+tr('Roadmap','Rencana versi')+'</h2><p>'+tr('Experimental plans. The current Lab runs v0.11.','Rencana eksperimen. Lab saat ini memakai v0.11.')+'</p>'+entries.map(([v,label])=>'<div class="row"><b>v'+v+'</b><span>'+label+'</span></div>').join('')+'<button class="link" id="toPrefs">'+tr('Back to settings','Kembali ke pengaturan')+'</button>');
  $('toPrefs').onclick=settings
 }

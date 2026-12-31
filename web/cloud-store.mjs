@@ -28,7 +28,7 @@ export function applyChange(data,{category,op,value,entry}) {
   if (op==='clear' && category!=='history') throw Error('Invalid clear');
   return {...data,[category]:op==='clear'?[]:rows.slice(0,100)};
 }
-export function createStore({db,doc,getDocFromServer,runTransaction,uid}) {
+export function createStore({db,doc,getDocFromServer,runTransaction,uid,onHistory}) {
   const ref=doc(db,'notebooks',uid);
   return async command=>{
     if (!command) return readLists(await getDocFromServer(ref));
@@ -37,6 +37,7 @@ export function createStore({db,doc,getDocFromServer,runTransaction,uid}) {
       const book=applyChange(readLists(snapshot),command);
       if (!book.saved.length && !book.history.length) tx.delete(ref);
       else tx.set(ref,book);
+      if(command.category==='history')onHistory?.(tx,book.history);
       return book;
     });
   };

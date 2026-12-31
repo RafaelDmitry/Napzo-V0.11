@@ -281,7 +281,7 @@ function startClock(demo,fallback=false){
  if(vibWarning()&&mode===1)return tell(tr('Choose Sound or Both.','Pilih Suara atau Keduanya.'));
  if(fallback){kind=5;renderSlider();frame()}
  closeSearch();stopSound();audioReady();$('message').hidden=true;
- locating=false;const seq=++token;activeTime=user;sim=demo;backupFired=backupLost=false;state='active';
+ beginMeter();locating=false;const seq=++token;activeTime=user;sim=demo;backupFired=backupLost=false;state='active';
  const started=performance.now();$('ticket').scrollTop=0;
  if(!sim)keepScreen(seq);
  function tick(){

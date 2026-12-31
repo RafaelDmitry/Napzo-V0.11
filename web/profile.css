@@ -1,0 +1,509 @@
+@font-face {
+  font-family: Nunito;
+  src: url(assets/nunito.woff2);
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fredoka;
+  src: url(assets/fredoka.woff2);
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #100f20;
+  --fg: #fffaf3;
+  --muted: #c1bbd3;
+  --field: #222037;
+  --line: #3c3856;
+  --accent: #ceadff;
+  --ink: #291b42;
+  --amber: #ffcd78;
+  font:
+    16px/1.5 Nunito,
+    system-ui,
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+:root.light {
+  color-scheme: light;
+  --bg: #fffaf1;
+  --fg: #271e38;
+  --muted: #655d74;
+  --field: #f6efe5;
+  --line: #dbd1cc;
+  --accent: #6e37af;
+  --ink: #fff;
+  --amber: #935200;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 1140px;
+  padding: 0 clamp(16px, 4vw, 52px) 48px;
+}
+header,
+nav,
+.brand,
+.actions,
+.row,
+.who,
+.split,
+.tabs,
+.links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header,
+.row,
+.split,
+.links {
+  justify-content: space-between;
+}
+header {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  gap: 7px;
+  font: 600 32px Fredoka;
+  letter-spacing: -1px;
+  color: var(--fg);
+}
+a,
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a,
+button {
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--accent);
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+button:hover,
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+.value {
+  font: 530 clamp(29px, 4vw, 41px)/1.14 Fredoka;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 23px;
+}
+h3 {
+  font-size: 20px;
+}
+p,
+small,
+dt,
+.sub {
+  color: var(--muted);
+}
+p {
+  margin: 10px 0;
+}
+small {
+  display: block;
+  font-size: 14px;
+}
+main {
+  display: grid;
+  grid-template-columns: 266px minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 76px);
+  padding-top: 42px;
+}
+section,
+aside,
+.who > div,
+.row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+aside {
+  align-self: start;
+}
+.ticket {
+  position: relative;
+  border-radius: 17px;
+  background: var(--field);
+  overflow: hidden;
+  padding: 0 22px 18px;
+}
+.track {
+  width: calc(100% + 44px);
+  margin: 0 -22px -34px;
+  display: block;
+  background: #31294b;
+}
+.avatar {
+  border-radius: 50%;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--ink);
+  font: 580 35px Fredoka;
+  border: 4px solid var(--field);
+  flex: none;
+  position: relative;
+  object-fit: cover;
+}
+.ticket h2 {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.stub {
+  border-top: 1px dashed var(--muted);
+  margin-top: 20px;
+  padding-top: 14px;
+  position: relative;
+}
+.stub:before,
+.stub:after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  background: var(--bg);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+}
+.stub:before {
+  left: -32px;
+}
+.stub:after {
+  right: -32px;
+}
+aside nav {
+  display: grid;
+  gap: 2px;
+  padding: 16px 0;
+}
+aside nav a {
+  justify-content: start;
+  padding: 0 14px;
+  color: var(--muted);
+  border-left: 3px solid transparent;
+}
+aside nav a[aria-current] {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--field);
+}
+.primary,
+.secondary,
+select {
+  padding: 9px 16px;
+  border-radius: 10px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  font-weight: 800;
+}
+.primary {
+  background: var(--accent);
+  color: var(--ink);
+  border-color: transparent;
+}
+.secondary,
+select {
+  background: var(--field);
+  color: var(--fg);
+}
+.actions {
+  margin: 16px 0;
+}
+.value {
+  color: var(--amber);
+  font-size: clamp(38px, 6vw, 64px);
+  font-variant-numeric: tabular-nums;
+}
+.value span {
+  font: 550 23px Fredoka;
+}
+.hero {
+  padding: 24px 0 18px;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  margin: 0 0 20px;
+}
+dd {
+  font: 520 23px/1.45 Fredoka;
+}
+dt {
+  font-size: 14px;
+  font-weight: 700;
+}
+.row {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row > div:first-child {
+  flex: 1;
+}
+.row a,
+.name {
+  display: block;
+  text-align: start;
+  min-height: 0;
+}
+.row .actions {
+  margin: 0;
+}
+.who {
+  margin: 18px 0;
+}
+.row .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  border: 0;
+}
+label {
+  display: block;
+  margin: 18px 0 5px;
+  font-weight: 800;
+}
+input:not([type="checkbox"]),
+textarea,
+form select {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+form.search {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+form.search input {
+  min-width: 0;
+}
+.tabs {
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0;
+}
+.tabs a {
+  color: var(--muted);
+}
+.tabs [aria-current] {
+  border-bottom: 3px solid var(--accent);
+  color: var(--fg);
+}
+#notice {
+  color: var(--amber);
+  font-weight: 750;
+}
+dialog {
+  max-width: min(430px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--fg);
+}
+dialog::backdrop {
+  background: #0b081dc2;
+}
+.plot {
+  display: flex;
+  align-items: end;
+  gap: clamp(2px, 1vw, 9px);
+  height: 160px;
+  margin: 14px 0 4px;
+}
+.column {
+  display: grid;
+  grid-template-rows: 1fr 24px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  align-items: end;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bar {
+  position: relative;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 42px;
+  min-height: 2px;
+}
+.bar b {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--fg);
+}
+.column:last-child .bar {
+  background: var(--amber);
+}
+summary {
+  cursor: pointer;
+  padding: 14px 0;
+  color: var(--accent);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+  table-layout: fixed;
+}
+th,
+td {
+  padding: 13px 5px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child {
+  text-align: left;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  main {
+    display: block;
+    padding-top: 18px;
+  }
+  .ticket {
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    align-items: center;
+  }
+  .track {
+    display: none;
+  }
+  .ticket .avatar {
+    grid-row: 1/3;
+    width: 60px;
+    height: 60px;
+    font-size: 26px;
+  }
+  .ticket h2 {
+    margin-top: 0;
+  }
+  .ticket .stub,
+  .ticket p {
+    grid-column: 1/-1;
+    margin: 8px 0 0;
+  }
+  .ticket .stub {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    flex-wrap: wrap;
+  }
+  .stub:before {
+    left: -26px;
+  }
+  .stub:after {
+    right: -26px;
+  }
+  aside nav {
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 21px;
+    padding: 4px 0;
+  }
+  aside nav a {
+    padding: 0;
+    border: 0;
+    font-size: 15px;
+  }
+  aside nav a[aria-current] {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: 0 2px var(--accent);
+  }
+  .brand {
+    font-size: 24px;
+  }
+  header {
+    gap: 6px;
+    padding: 10px 0;
+  }
+  header nav {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .brand img {
+    width: 24px;
+    height: 30px;
+  }
+  dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row .actions {
+    width: 100%;
+  }
+  .hero {
+    padding-top: 16px;
+  }
+  .who {
+    flex-wrap: nowrap;
+  }
+}

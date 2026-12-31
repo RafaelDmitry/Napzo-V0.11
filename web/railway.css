@@ -821,3 +821,10 @@ html[data-theme=dark]::view-transition-new(root) {animation-name:nightfall}
 @media (max-width:375px) {
  [data-design=rail] footer button {padding-inline:6px}
 }
+.tools .sign img{width:30px;height:30px;border-radius:50%}
+.tools .sign img~svg,.tools .sign img~i{display:none}
+#profileMenu{position:fixed;top:var(--bar);right:clamp(14px,4vw,68px);z-index:90;background:var(--surface);border:1px solid var(--edge);border-radius:14px;box-shadow:var(--shadow);padding:6px;min-width:210px}
+#profileMenu[hidden]{display:none}
+#profileMenu :is(a,button){display:block;text-align:start;font:750 16px/1.4 Nunito;padding:12px 18px;color:var(--fg);text-decoration:none;background:none;width:100%;border-radius:8px}
+#profileMenu :is(a,button):is(:focus-visible,:hover){background:var(--field);color:var(--accent)}
+#profileMenu button{border-top:1px solid var(--edge)}
