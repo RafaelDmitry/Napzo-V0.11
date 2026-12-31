@@ -1,8 +1,19 @@
-# Napzo v0.10
+# Napzo v0.11
 
 A travel alarm for passengers. Open the map, allow location access if you want to centre it, then choose a destination. No destination is selected on launch. Search by name, enter latitude and longitude, or tap the map. Try simulation works without GPS.
 
-[Open Napzo](https://rafaeldmitry.github.io/Napzo-V0.10/) · [Account](https://rafaeldmitry.github.io/Napzo-V0.10/app.html#account)
+[Open Napzo](https://rafaeldmitry.github.io/Napzo-V0.11/) · [Account](https://rafaeldmitry.github.io/Napzo-V0.11/app.html#account)
+
+## Profiles and people
+
+Open [My profile](https://rafaeldmitry.github.io/Napzo-V0.11/profile.html) from the account menu or My trips → Account. Choose a username and visibility. Profiles start private. The Google photo is optional. Changing a username releases it and changes the profile link.
+
+- Private profiles are hidden. Existing connections are retained.
+- Followers only lists a name and handle for signed-in people. Approved followers can see profile details and totals.
+- Public shows profile details and totals to signed-in people. A shared link still requires sign-in.
+- Blocking removes both follows and denies access to profile details. The search directory for discoverable profiles contains only name, normalized name, username and visibility. Reports go to reports11 for manual review by a Firebase administrator.
+
+The graph and summary cover the last 100 history entries. Simulations are excluded. Time-only alarms count toward alarms only. Distance is a GPS estimate up to the first ring. Only identified cities are counted. Older trips can lack distance or duration. Changes to history in this version update the summary. Opening the profile refreshes it from the private history, including changes made on earlier versions. These self-reported statistics are for personal use.
 
 ## Google sign-in on GitHub Pages
 
@@ -10,13 +21,13 @@ The web client uses Firebase Authentication and Cloud Firestore. Guest mode also
 
 To deploy a fork, create a Firebase web app, enable Google as an authentication provider, add the GitHub Pages hostname to the authorized domains, then create a Firestore database in production mode. Publish the included Firestore rules before enabling account writes. In web/firebase-config.js export the public Firebase web settings as firebaseConfig. Do not add private keys or service account files. GitHub Actions publishes only web/.
 
-The only Firestore document used by a signed-in account is notebooks/{uid}. It is limited to two lists of at most 100 entries each. The rules reject anonymous requests, cross-user access and collection listing. Run `npm ci` and `npm run test:rules` with JDK 21 to exercise the rules against an isolated demo project.
+The private notebook lives at notebooks/{uid}. It is limited to two lists of at most 100 entries each. The notebook rules reject anonymous requests, cross-user access and collection listing. Run `npm ci` and `npm run test:rules` with JDK 21 to exercise the rules against an isolated demo project.
 
 ## My trips
 
 Tap the bookmark beside a destination to name it. Reuse or edit saved places in My trips. An alarm adds one history entry the first time it rings, including labelled demos. A snooze does not add another. The most recent 100 places and 100 alarms are kept per list. Clearing history keeps saved places.
 
-Browser mode stores both lists in local storage. Account mode opens separate lists for the signed-in user. Existing local data is never imported automatically. Only selected destinations, their labels, alarm times, modes and simulation flags are recorded. Account requests require a trusted server identity and database. Browser data is separate from the signed-in account.
+Browser mode stores both lists in local storage. Account mode opens separate lists for the signed-in user. Existing local data is never imported automatically. New trips can also include estimated distance, duration and destination city. Live GPS samples are discarded. Account requests require a trusted server identity and database. Browser data is separate from the signed-in account.
 
 ## Development
 

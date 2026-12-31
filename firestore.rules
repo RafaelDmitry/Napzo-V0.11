@@ -15,5 +15,104 @@ service cloud.firestore {
       allow get, delete: if owner();
       allow create, update: if owner() && valid();
     }
+
+    // The notebook above stays owner-only. The directory contains opt-in names only.
+    function signed() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function me() { return request.auth.uid; }
+    function self(u) { return signed() && me() == u; }
+    function pair(a,b) { return a + ':' + b; }
+    function person(u) { return /databases/$(database)/documents/people11/$(u); }
+    function entry(u) { return /databases/$(database)/documents/directory11/$(u); }
+    function handle(h) { return /databases/$(database)/documents/handles11/$(h); }
+    function edge(a,b) { return /databases/$(database)/documents/links11/$(pair(a,b)); }
+    function blocked(a,b) {
+      return exists(/databases/$(database)/documents/blocks11/$(pair(a,b)))
+          || exists(/databases/$(database)/documents/blocks11/$(pair(b,a)));
+    }
+    function audience(u,mode) {
+      return !blocked(me(),u) && (mode == 'public' ||
+        (mode == 'followers' && exists(edge(me(),u)) && get(edge(me(),u)).data.state == 'accepted'));
+    }
+    function validPerson(u,p) {
+      return p.keys().hasOnly(['name','handle','bio','photo','mode','since'])
+        && p.name is string && p.name.size() > 0 && p.name.size() <= 45
+        && p.handle.matches('^[a-z0-9_]{3,24}$')
+        && p.bio is string && p.bio.size() <= 180
+        && (p.photo == '' || (p.photo.matches('https://lh[0-9][.]googleusercontent[.]com/.*')
+          && p.photo == request.auth.token.picture))
+        && p.mode in ['private','followers','public']
+        && getAfter(handle(p.handle)).data.uid == u
+        && (p.mode == 'private' ? !existsAfter(entry(u)) : existsAfter(entry(u)));
+    }
+    match /people11/{u} {
+      allow get: if self(u) || (signed() && audience(u,resource.data.mode));
+      allow create: if self(u) && request.resource.data.since == request.time && validPerson(u,request.resource.data);
+      allow update: if self(u) && request.resource.data.since == resource.data.since
+        && validPerson(u,request.resource.data)
+        && (resource.data.handle == request.resource.data.handle || !existsAfter(handle(resource.data.handle)));
+    }
+    match /handles11/{h} {
+      allow get: if signed() && (resource == null || resource.data.uid == me());
+      allow create: if signed() && request.resource.data == {'uid':me()} && getAfter(person(me())).data.handle == h;
+      allow delete: if signed() && resource.data.uid == me() && getAfter(person(me())).data.handle != h;
+    }
+    match /directory11/{u} {
+      function listing(p,d) {
+        return p.mode != 'private' && d.keys().hasOnly(['key','name','handle','mode'])
+          && d.name == p.name && d.key == p.name.lower() && d.handle == p.handle && d.mode == p.mode;
+      }
+      allow list: if signed() && request.query.limit <= 20;
+      allow get: if signed() && (me() == u || !blocked(me(),u));
+      allow create, update: if self(u) && listing(getAfter(person(u)).data,request.resource.data);
+      allow delete: if self(u) && getAfter(person(u)).data.mode == 'private';
+    }
+    match /metrics11/{u} {
+      function num(v) { return v is int && v >= 0 && v < 100000000000; }
+      function validStats(d) {
+        return d.keys().hasOnly(['count','trips','meters','seconds','longest','cities','favorite','measured','timed'])
+          && num(d.count) && num(d.trips) && num(d.meters) && num(d.seconds)
+          && num(d.longest) && num(d.cities) && num(d.timed) && num(d.measured)
+          && d.favorite is int && d.favorite >= -1 && d.favorite <= 6;
+      }
+      allow get: if self(u) || (signed() && audience(u,get(person(u)).data.mode));
+      allow create, update: if self(u) && validStats(request.resource.data);
+      allow delete: if self(u);
+    }
+    function participant(d) { return signed() && (d.a == me() || d.b == me()); }
+    function validPair(id,d) {
+      return d.a != d.b && d.a.matches('^[a-zA-Z0-9_-]{1,128}$') &&
+        d.b.matches('^[a-zA-Z0-9_-]{1,128}$') && pair(d.a,d.b) == id;
+    }
+    match /links11/{id} {
+      allow get: if signed() && (resource == null || participant(resource.data));
+      allow list: if participant(resource.data);
+      allow create: if signed() && validPair(id,request.resource.data)
+        && request.resource.data.keys().hasOnly(['a','b','state'])
+        && request.resource.data.a == me() && exists(entry(me()))
+        && !blocked(me(),request.resource.data.b)
+        && request.resource.data.state == (get(person(request.resource.data.b)).data.mode == 'public'
+          ? 'accepted' : 'pending') && exists(entry(request.resource.data.b));
+      allow update: if self(resource.data.b) && resource.data.state == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && request.resource.data.state == 'accepted' && !blocked(resource.data.a,me())
+        && exists(entry(me()));
+      allow delete: if participant(resource.data);
+    }
+    match /blocks11/{id} {
+      allow get: if signed() && (resource == null || participant(resource.data));
+      allow list: if self(resource.data.a);
+      allow create: if signed() && validPair(id,request.resource.data)
+        && request.resource.data == {'a':me(),'b':request.resource.data.b}
+        && !existsAfter(edge(me(),request.resource.data.b)) && !existsAfter(edge(request.resource.data.b,me()));
+      allow delete: if self(resource.data.a);
+    }
+    match /reports11/{id} {
+      allow create: if signed() && validPair(id,request.resource.data)
+        && request.resource.data.keys().hasOnly(['a','b','reason','at'])
+        && request.resource.data.a == me() && request.resource.data.at == request.time
+        && request.resource.data.reason in ['spam','abuse','identity','other'];
+    }
   }
 }
