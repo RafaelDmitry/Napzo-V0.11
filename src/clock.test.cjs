@@ -38,7 +38,7 @@ const local=new Map(),nodes=new Map();
 let fired=0;
 const c={TravelClock:C,Date:{now:()=>now},navigator:{onLine:false},state:'',sim:false,draw:null,kind:5,token:0,user:null,activeTime:null,ride:4,minutes:30,mode:0,
  $:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)},
- performance:{now:()=>1},stopSound(){},audioReady(){},closeSearch(){},keepScreen(){},vibWarning:()=>false,refresh(){},tell(){},
+ performance:{now:()=>1},beginMeter(){},stopSound(){},audioReady(){},closeSearch(){},keepScreen(){},vibWarning:()=>false,refresh(){},tell(){},
  setInterval(fn){cb=fn;return 2},clearInterval(){cb=null},ringNow(){c.stopClock();fired++;c.state='ring'},get:(k,d)=>local.get(k)??d,set:(k,v)=>local.set(k,v)};
 vm.createContext(c);vm.runInContext(fs.readFileSync(require.resolve('../web/voyage.js'),'utf8'),c);
 now=10000;
