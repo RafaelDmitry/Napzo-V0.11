@@ -210,7 +210,13 @@ export function socialStore(f, db, uid) {
           history: [],
         };
         const summary = totals(book.history);
-        tx.set(ref("metrics", uid), summary);
+        // Opening multiple profiles shouldn't spend a write on identical totals.
+        const previous = (await tx.get(ref("metrics", uid))).data();
+        if (
+          !previous ||
+          Object.keys(summary).some((key) => previous[key] !== summary[key])
+        )
+          tx.set(ref("metrics", uid), summary);
         return { summary, history: book.history };
       }),
   };

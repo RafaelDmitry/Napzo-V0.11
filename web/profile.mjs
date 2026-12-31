@@ -134,16 +134,14 @@ function shell() {
     '<div class="stub">' +
     note +
     "</div></div><nav>" +
-    ["home", "find", "links"].map((x) => link(x, base)).join("") +
-    (session
-      ? action("logout", t("Sign out", "Keluar"), "", "")
-      : action("login", t("Sign in", "Masuk"), "", "")) +
+    ["home", "find", "links"].map((x) => link(x, x === base)).join("") +
+    (session ? action("logout", t("Sign out", "Keluar"), "", "") : "") +
     "</nav>";
 }
 function view(html) {
   $("view").innerHTML = html;
   $("view").setAttribute("aria-busy", "false");
-  $("view").focus({ preventScroll: true });
+  if (version > 1) $("view").focus({ preventScroll: true });
 }
 function notice(msg) {
   $("notice").textContent = msg;
@@ -214,7 +212,7 @@ function summary(s) {
     '<div class="hero"><div class="sub">' +
     t("Estimated distance", "Perkiraan jarak") +
     '</div><div class="value">' +
-    (s.measured ? km(s.meters) : "—") +
+    (s.measured ? km(s.meters) : s.trips ? "—" : "0") +
     " <span>km</span></div></div><dl>" +
     all
       .slice(1)
@@ -229,6 +227,24 @@ function summary(s) {
 function chart() {
   const bins = bars(historyRows, range),
     max = Math.max(1, ...bins.map((x) => x.count));
+  if (!bins.some((x) => x.count)) {
+    const line = stats.trips
+      ? t(
+          "No trips in this period. Try a longer range.",
+          "Belum ada perjalanan di periode ini. Coba rentang lain.",
+        )
+      : t(
+          "Your first GPS trip will appear here when the alarm rings. Simulations stay in History.",
+          "Perjalanan GPS pertamamu akan muncul di sini saat alarm berbunyi. Simulasi hanya muncul di Riwayat.",
+        );
+    $("chart").innerHTML =
+      '<div class="noTrips"><span aria-hidden="true"></span><div><p>' +
+      line +
+      '</p><a href="app.html">' +
+      t("Choose a destination", "Pilih tujuan") +
+      " →</a></div></div>";
+    return;
+  }
   const dateLabel = (date) =>
     date.toLocaleDateString(
       locale,
@@ -303,7 +319,7 @@ function home() {
       "</div>"
     : "<p>" +
       t(
-        "Your trip details stay private. Set up a username to connect with others.",
+        "Set up a username to connect with friends. Your travel history stays private.",
         "Detail perjalanan tetap privat. Buat username untuk terhubung dengan teman.",
       ) +
       "</p>";
@@ -489,7 +505,7 @@ function find() {
     });
   };
 }
-function row(p, actions) {
+function row(p, actions, fallback = t("Private profile", "Profil privat")) {
   return (
     '<div class="row"><div>' +
     (p
@@ -500,7 +516,7 @@ function row(p, actions) {
         "<small>@" +
         esc(p.handle) +
         "</small></a>"
-      : "<span>" + t("Private profile", "Profil privat") + "</span>") +
+      : "<span>" + esc(fallback) + "</span>") +
     '</div><div class="actions">' +
     actions +
     "</div></div>"
@@ -570,17 +586,11 @@ async function connections(k, v) {
           blocks: action("unblock", t("Unblock", "Buka blokir"), other),
         };
         return row(
-          current === "blocks" ? null : entry,
+          entry,
           controls[current],
-        ).replace(
-          "<span>" + t("Private profile", "Profil privat") + "</span>",
           current === "blocks"
-            ? "<span>" +
-                t("Blocked account", "Akun diblokir") +
-                " · " +
-                esc(other.slice(-6)) +
-                "</span>"
-            : "<span>" + t("Private profile", "Profil privat") + "</span>",
+            ? t("Blocked account", "Akun diblokir") + " · " + other.slice(-6)
+            : undefined,
         );
       }),
     );

@@ -507,3 +507,49 @@ th:first-child {
     flex-wrap: nowrap;
   }
 }
+#view:focus {
+  outline: none;
+}
+.noTrips {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.noTrips span {
+  width: clamp(72px, 20%, 105px);
+  aspect-ratio: 1;
+  flex: none;
+  background: url("assets/zozo-b.webp") 50% center/300% 100% no-repeat;
+}
+.noTrips p {
+  margin: 0;
+}
+@media (max-width: 420px) {
+  .noTrips {
+    gap: 10px;
+  }
+  aside nav {
+    gap: 8px;
+  }
+  aside nav a {
+    font-size: 14px;
+  }
+  aside nav button {
+    font-size: 14px;
+  }
+  .tabs {
+    gap: 10px;
+  }
+  header nav .secondary {
+    padding-inline: 10px;
+  }
+  .split select {
+    max-width: 100%;
+  }
+  .plot {
+    gap: 2px;
+  }
+}
